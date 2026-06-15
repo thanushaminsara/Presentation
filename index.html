@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Spirit Grid - Thanusha Minsara</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000c24;
+            --accent-color: #00b4d8;
+            --text-color: #ffffff;
+            --card-front: #001233;
+            --correct-color: #2a9d8f;
+            --wrong-color: #e63946;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        /* ---------------- Global Footer ---------------- */
+        .global-footer {
+            position: fixed;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 1px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .page {
+            display: none;
+            width: 100vw; height: 100vh;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in-out;
+            position: relative;
+        }
+
+        .active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 40px;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(0, 180, 216, 0.5);
+        }
+
+        /* ---------------- Names Page (Grid 20) ---------------- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 90%; max-width: 1100px;
+        }
+
+        .card { height: 110px; perspective: 1000px; cursor: pointer; }
+        .card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; display: flex;
+            justify-content: center; align-items: center;
+            border-radius: 12px; border: 2px solid var(--accent-color);
+            font-weight: bold;
+        }
+        .card-front { 
+            background: var(--card-front); 
+            color: var(--accent-color); 
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .card-back { 
+            background: var(--accent-color); 
+            color: var(--bg-color); 
+            transform: rotateY(180deg); 
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* ---------------- Doors Page ---------------- */
+        .doors-container { display: flex; gap: 40px; }
+        .door-wrapper { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .door-frame {
+            width: 130px; height: 200px;
+            background: #000814;
+            border: 4px solid var(--accent-color);
+            border-radius: 12px 12px 0 0;
+            position: relative; perspective: 400px;
+        }
+        .door-leaf {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #001d3d 0%, #003566 100%);
+            border-radius: 8px 8px 0 0;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 2.5rem; color: var(--accent-color);
+            transition: transform 0.8s ease; transform-origin: left;
+            position: absolute; z-index: 2;
+        }
+        .door-leaf::after {
+            content: ''; position: absolute; right: 12px; top: 50%;
+            width: 12px; height: 12px; background: #ffd60a; border-radius: 50%;
+        }
+        .door-wrapper.opened .door-leaf { transform: rotateY(-110deg); background: #000814; }
+        .door-inside-text {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 0.8rem; font-weight: bold; color: var(--wrong-color); z-index: 1;
+        }
+
+        /* ---------------- MCQ Question Page ---------------- */
+        .quiz-container { width: 85%; max-width: 850px; text-align: center; }
+        .q-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px; border-radius: 20px;
+            border: 1px solid var(--accent-color);
+            margin-bottom: 30px; font-size: 2rem; font-weight: 600;
+        }
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .option-btn {
+            background: var(--card-front); color: var(--text-color);
+            border: 2px solid var(--accent-color); padding: 20px; border-radius: 12px;
+            font-size: 1.3rem; cursor: pointer; transition: 0.3s; text-align: left; padding-left: 30px;
+        }
+        .option-btn:hover:not([disabled]) { background: var(--accent-color); color: var(--bg-color); }
+        .option-btn.correct { background: var(--correct-color) !important; border-color: var(--correct-color); }
+        .option-btn.wrong { background: var(--wrong-color) !important; border-color: var(--wrong-color); }
+
+        /* ---------------- Thank You Page (Formatted) ---------------- */
+        .thanks-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 60px 100px;
+            border-radius: 30px;
+            border: 2px solid var(--accent-color);
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 180, 216, 0.3);
+            animation: glow 3s infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(0, 180, 216, 0.2); }
+            to { box-shadow: 0 0 60px rgba(0, 180, 216, 0.5); }
+        }
+        .thanks-icon {
+            font-size: 6rem; color: #e63946;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px rgba(230, 57, 70, 0.5));
+        }
+
+        /* ---------------- Buttons & Nav ---------------- */
+        .nav-btn {
+            position: fixed; bottom: 50px; background: var(--accent-color); color: var(--bg-color);
+            width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 1.5rem; transition: 0.3s; border: none; z-index: 100;
+        }
+        .nav-btn:hover { transform: scale(1.2) rotate(360deg); background: white; }
+        .btn-next { right: 50px; }
+        .btn-back { left: 50px; width: 50px; height: 50px; }
+        .btn-thanks { right: 50px; width: 50px; height: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="global-footer">
+        DIE003 THU/FRI : Group 01 : Designed by Thanusha Minsara
+    </div>
+
+    <div id="page-names" class="page active">
+        <div class="main-title">chose A Card</div>
+        <div class="grid-container" id="names-grid"></div>
+        <button class="nav-btn btn-next" onclick="goToPage('page-doors')">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <div id="page-doors" class="page">
+        <div class="main-title" style="font-size: 2.5rem;">Pick a Door</div>
+        <div class="doors-container">
+            <script>
+                for(let i=1; i<=5; i++) {
+                    document.write(`
+                        <div class="door-wrapper" id="door-wrap-${i}" onclick="loadQuestion(${i})">
+                            <div class="door-frame">
+                                <div class="door-inside-text">OPENED</div>
+                                <div class="door-leaf"><i class="fas fa-door-closed"></i></div>
+                            </div>
+                            <p style="font-family: Orbitron; margin-top:15px;">DOOR 0${i}</p>
+                        </div>
+                    `);
+                }
+            </script>
+        </div>
+        <button class="nav-btn btn-back" onclick="goToPage('page-names')">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+    </div>
+
+    <div id="page-quiz" class="page">
+        <h2 id="door-title" style="font-family: Orbitron; letter-spacing: 4px;">DOOR 01</h2>
+        <div class="quiz-container">
+            <div class="q-box" id="question-text">Question loading...</div>
+            <div class="options-grid" id="options-box"></div>
+            <div id="feedback" style="margin-top: 20px;"></div>
+        </div>
+        <button class="nav-btn btn-back" onclick="goToPage('page-names')">
+            <i class="fas fa-undo"></i>
+        </button>
+        <button class="nav-btn btn-thanks" onclick="goToPage('page-thanks')">
+            <i class="fas fa-flag-checkered"></i>
+        </button>
+    </div>
+
+    <div id="page-thanks" class="page">
+        <div class="thanks-card">
+            <i class="fas fa-heart thanks-icon"></i>
+            <h1 style="font-family: 'Orbitron'; font-size: 4rem; margin: 0; letter-spacing: 5px;">THANK YOU</h1>
+            <p style="font-size: 1.4rem; color: var(--accent-color); margin-top: 10px; font-weight: 300;">
+                Group 01 Presentation Completed
+            </p>
+            <div style="margin-top: 30px; font-size: 0.9rem; opacity: 0.6;">
+                We appreciate your time and attention.
+            </div>
+        </div>
+        <button class="nav-btn btn-back" onclick="goToPage('page-names')">
+            <i class="fas fa-home"></i>
+        </button>
+    </div>
+
+    <script>
+        const names = [
+            "Oshadi", "Senesha", "Minoli", "Bihandu", "Warsha",
+            "Saumya", "Hesadi", "Minoshi", "Nethum", "Ishadi",
+            "Dilakna", "Dahami", "Nishmi", "Nethushi", "Dulmi",
+            "Madhushika", "Monica", "Shan", "Linura", "Chose Another"
+        ];
+
+        const quizQuestions = {
+            1: { 
+                q: "Who is a Spirit House built for?", 
+                options: ["For humans", "For land spirits", "For animals", "For monks only"], 
+                correct: 1 
+            },
+            2: { 
+                q: "Which Spirit House is built on a Single Pillar?", 
+                options: ["San Chao Thi", "San Phra Phum", "Wat Thai", "San Luang"], 
+                correct: 1 
+            },
+            3: { 
+                q: "What do Thai people offer instead of blood sacrifices?", 
+                options: ["Red Fanta", "Coca Cola", "Coconut water", "Milk"], 
+                correct: 0 
+            },
+            4: { 
+                q: "How many incense sticks are traditionally used?", 
+                options: ["3 sticks", "5 sticks", "9 sticks", "12 sticks"], 
+                correct: 2 
+            },
+            5: { 
+                q: "What should NEVER fall on a Spirit House?", 
+                options: ["Tree leaves", "Rain water", "Shadow of a big building", "Flower garlands"], 
+                correct: 2 
+            }
+        };
+        const grid = document.getElementById('names-grid');
+        names.forEach((name, i) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">CLICK!</div>
+                    <div class="card-back">${name}</div>
+                </div>
+            `;
+            card.onclick = () => card.classList.toggle('flipped');
+            grid.appendChild(card);
+        });
+
+        function goToPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function loadQuestion(doorNum) {
+            document.getElementById(`door-wrap-${doorNum}`).classList.add('opened');
+            const data = quizQuestions[doorNum];
+            document.getElementById('door-title').innerText = "DOOR 0" + doorNum;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('feedback').innerText = ""; 
+
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = ""; 
+
+            data.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `${String.fromCharCode(65 + index)}. ${option}`;
+                btn.onclick = () => {
+                    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+                    if (index === data.correct) {
+                        btn.classList.add('correct');
+                        document.getElementById('feedback').innerHTML = "CORRECT! 🎉";
+                    } else {
+                        btn.classList.add('wrong');
+                        document.querySelectorAll('.option-btn')[data.correct].classList.add('correct');
+                        document.getElementById('feedback').innerHTML = "WRONG! ❌";
+                    }
+                };
+                optionsBox.appendChild(btn);
+            });
+            setTimeout(() => goToPage('page-quiz'), 600);
+        }
+    </script>
+</body>
+</html>
